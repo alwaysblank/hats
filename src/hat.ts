@@ -1,20 +1,49 @@
 import {WidgetType} from '@codemirror/view';
+import Hats from './main';
 
 export type HeadingLevel = 1|2|3|4|5|6;
 
 export class HatWidget extends WidgetType {
-	constructor(private level: HeadingLevel, private content: string) {
+	builder: HatElementBuilder;
+	constructor(private plugin: Hats, private level: HeadingLevel, private content: string) {
 		super();
+		this.builder = new HatElementBuilder(this.plugin, this.level, this.content);
 	}
 	toDOM(): HTMLElement {
-		return getHatElement(this.level, this.content);
+		return this.builder.build();
+	}
+}
+
+export class HatElementBuilder {
+	matchedGlyph: undefined|string;
+	constructor(private plugin: Hats, private level: HeadingLevel, private content: string) {
+		const {custom} = this.plugin.settings;
+		for (const {glyph, matcher, isRegex} of custom || []) {
+			if (matcher && matcher.toUpperCase() === this.content.toUpperCase()) {
+				this.matchedGlyph = glyph;
+				break;
+			}
+		}
+	}
+
+	build(): HTMLElement {
+		return createSpan({
+			cls: ['hat', `hat--level-${this.level}`],
+			attr: {
+				'data-hat-content': this.content.toUpperCase(),
+				style: this.matchedGlyph ? `--hat-content: '${this.matchedGlyph}'` : '',
+			},
+		});
 	}
 }
 
 export const getHatElement = (level: HeadingLevel, text: string = '') => {
 	return createSpan({
 		cls: ['hat', `hat--level-${level}`],
-		attr: {'data-hat-content': text.toUpperCase()}
+		attr: {
+			'data-hat-content': text.toUpperCase(),
+			style: text
+		},
 	});
 }
 

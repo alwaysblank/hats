@@ -2,7 +2,7 @@
 	"id": "hats",
 	"name": "Hats",
 	"version": "1.0.0",
-	"minAppVersion": "1.0.0",
+	"minAppVersion": "1.13.0",
 	"description": "Snazz up your head(ers).",
 	"author": "Ben Martinez-Bateman",
 	"authorUrl": "https://www.alwaysblank.dev",

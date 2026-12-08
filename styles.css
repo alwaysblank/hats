@@ -58,9 +58,9 @@ body {
 	--hat-level: var(--hat-default-level-6);
 }
 
-.hat[data-hat-content="JOURNAL"]::before {
-	--hat-content: var(--hat-content-JOURNAL);
-}
-.hat[data-hat-content="TASKS"]::before {
-	--hat-content: var(--hat-content-TASKS);
-}
+/*.hat[data-hat-content="JOURNAL"]::before {*/
+/*	--hat-content: var(--hat-content-JOURNAL);*/
+/*}*/
+/*.hat[data-hat-content="TASKS"]::before {*/
+/*	--hat-content: var(--hat-content-TASKS);*/
+/*}*/

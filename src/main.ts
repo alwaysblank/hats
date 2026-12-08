@@ -6,8 +6,8 @@ import {
 	HatSettings,
 	HatSettingsTab,
 } from './settings';
-import {hatDecorationField} from './view';
-import {getHatElement, isValidLevel} from './hat';
+import {createHatDecorationField, hatDecorationField} from './view';
+import {getHatElement, HatElementBuilder, isValidLevel} from './hat';
 
 // Remember to rename these classes and interfaces!
 
@@ -31,7 +31,7 @@ export default class Hats extends Plugin {
 		// This adds a settings tab so the user can configure various aspects of the plugin
 		this.addSettingTab(new HatSettingsTab(this.app, this));
 
-		this.registerEditorExtension([hatDecorationField]);
+		this.registerEditorExtension([createHatDecorationField(this)]);
 
 		this.registerMarkdownPostProcessor((element, context) => {
 			const headings: HTMLHeadingElement[] = element.findAll('h1,h2,h3,h4,h5,h6').filter(e => e.instanceOf(HTMLHeadingElement));
@@ -42,12 +42,12 @@ export default class Hats extends Plugin {
 				if (!isValidLevel(level)) {
 					continue;
 				}
-				const hat = getHatElement(level, heading.innerText || '');
+				const builder = new HatElementBuilder(this, level, heading.innerText || '');
 				const toggleEl = heading.find('.collapse-indicator');
 				if (toggleEl) {
-					toggleEl.after(hat);
+					toggleEl.after(builder.build());
 				} else {
-					heading.prepend(hat);
+					heading.prepend(builder.build());
 				}
 			}
 		});
