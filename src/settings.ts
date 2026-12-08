@@ -1,22 +1,22 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import MyPlugin from './main';
+import Hats from './main';
 
 /** The settings this plugin saves. */
-export interface MyPluginSettings {
+export interface HatSettings {
 	/** An example text setting. */
 	mySetting: string;
 }
 
 /** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: MyPluginSettings = {
+export const DEFAULT_SETTINGS: HatSettings = {
 	mySetting: 'default',
 };
 
 /** The plugin's tab in the Obsidian settings window. */
-export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
+export class HatSettingsTab extends PluginSettingTab {
+	plugin: Hats;
 
-	constructor(app: App, plugin: MyPlugin) {
+	constructor(app: App, plugin: Hats) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
@@ -28,7 +28,7 @@ export class SampleSettingTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('Settings #1')
+			.setName('Color')
 			.setDesc("It's a secret")
 			.addText((text) =>
 				text
