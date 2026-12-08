@@ -1,4 +1,4 @@
-import {App, Modal, PluginSettingTab, Setting} from 'obsidian';
+import {App, Modal, PluginSettingTab, Setting, SettingDefinitionItem} from 'obsidian';
 import Hats from './main';
 
 /** The settings this plugin saves. */
@@ -62,7 +62,7 @@ export class HatSettingsTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	getSettingDefinitions() {
+	getSettingDefinitions(): SettingDefinitionItem[] {
 		const values: HatSettings['custom'] = this.plugin.settings.custom ?? [];
 
 		const openAddForm = () => {
@@ -94,7 +94,6 @@ export class HatSettingsTab extends PluginSettingTab {
 						type: 'list',
 						heading: 'Custom matchers',
 						emptyState: 'No custom heading glyphs defined.',
-						key: 'custom',
 						addItem: {
 							name: 'Add matcher',
 							action: () => openAddForm(),

@@ -1,7 +1,7 @@
 {
 	"id": "hats",
 	"name": "Hats",
-	"version": "1.0.0",
+	"version": "0.0.1",
 	"minAppVersion": "1.13.0",
 	"description": "Snazz up your head(ers).",
 	"author": "Ben Martinez-Bateman",

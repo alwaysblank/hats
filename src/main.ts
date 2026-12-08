@@ -6,8 +6,8 @@ import {
 	HatSettings,
 	HatSettingsTab,
 } from './settings';
-import {createHatDecorationField, hatDecorationField} from './view';
-import {getHatElement, HatElementBuilder, isValidLevel} from './hat';
+import {createHatDecorationField} from './view';
+import {HatElementBuilder, isValidLevel} from './hat';
 
 // Remember to rename these classes and interfaces!
 

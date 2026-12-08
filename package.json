@@ -1,6 +1,6 @@
 {
 	"name": "hats",
-	"version": "1.0.0",
+	"version": "0.0.1",
 	"description": "Snazz up your head(ers).",
 	"main": "main.js",
 	"type": "module",
