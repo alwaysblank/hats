@@ -2,7 +2,7 @@ import {App, Modal, PluginSettingTab, Setting, SettingDefinitionItem} from 'obsi
 import Hats from './main';
 
 /** The settings this plugin saves. */
-export interface HatSettings {
+export interface HatSettings extends Record<string, unknown> {
 	/** An example text setting. */
 	glyphset: string;
 	custom: Array<{glyph: string, matcher: string, isRegex: boolean}>;
@@ -13,6 +13,30 @@ export const DEFAULT_SETTINGS: HatSettings = {
 	glyphset: 'dots',
 	custom: [],
 };
+
+function getPath(obj: Record<string, unknown>, path: string): unknown {
+	let cursor: unknown = obj;
+	for (let part of path.split('.')) {
+		if (cursor === null || typeof cursor !== 'object') return undefined;
+		cursor = (cursor as Record<string, unknown>)[part];
+	}
+	return cursor;
+}
+
+function setPath(obj: Record<string, unknown>, path: string, value: unknown): void {
+	let parts = path.split('.');
+	let last = parts.pop()!;
+	let cursor: Record<string, unknown> = obj;
+	for (let part of parts) {
+		let next = cursor[part];
+		if (next === null || typeof next !== 'object') {
+			next = {};
+			cursor[part] = next;
+		}
+		cursor = next as Record<string, unknown>;
+	}
+	cursor[last] = value;
+}
 
 export class AddCustomHeadingMatcher extends Modal {
 	constructor(app: App, onSubmit: (result: {glyph: string, matcher: string, isRegex: boolean}) => void) {
@@ -35,10 +59,12 @@ export class AddCustomHeadingMatcher extends Modal {
 
 		new Setting(this.contentEl)
 			.setName('Glyph')
-			.addText((text) =>
+			.addText((text) => {
+				text.inputEl.style = 'font-family: var(--hat-font), monospace';
 				text.onChange((value) => {
 					glyph = value;
-				}));
+				});
+			});
 
 
 		new Setting(this.contentEl)
@@ -60,6 +86,15 @@ export class HatSettingsTab extends PluginSettingTab {
 	constructor(app: App, plugin: Hats) {
 		super(app, plugin);
 		this.plugin = plugin;
+	}
+
+	getControlValue(key: string): unknown {
+		return getPath(this.plugin.settings, key);
+	}
+
+	async setControlValue(key: string, value: unknown): Promise<void> {
+		setPath(this.plugin.settings, key, value);
+		await this.plugin.saveData(this.plugin.settings);
 	}
 
 	getSettingDefinitions(): SettingDefinitionItem[] {
@@ -84,6 +119,71 @@ export class HatSettingsTab extends PluginSettingTab {
 					defaultValue: 'dots',
 					options: { dots: 'Dots', rods: 'Bars' },
 				},
+			},
+			{
+				type: 'page',
+				name: 'Custom Headings as pages',
+				items: [
+					{
+						type: 'list',
+						heading: 'Custom matchers',
+						emptyState: 'No custom heading glyphs defined.',
+						addItem: {
+							name: 'Add matcher',
+							action: () => openAddForm(),
+						},
+						onReorder: async (oldIndex: number, newIndex: number) => {
+							let matchers = this.plugin.settings.custom;
+							let [moved] = matchers.splice(oldIndex, 1);
+							if ('undefined' === typeof moved) {
+								return;
+							}
+							matchers.splice(newIndex, 0, moved);
+							await this.plugin.saveData(this.plugin.settings);
+						},
+						onDelete: async (idx: number) => {
+							this.plugin.settings.custom.splice(idx, 1);
+							await this.plugin.saveData(this.plugin.settings);
+							this.update();
+						},
+						items: this.plugin.settings.custom.map(({matcher}, i, c) => ({
+							name: matcher,
+							searchable: true,
+							type: 'page',
+							items: [
+								{
+									name: 'Matcher',
+									control: {
+										type: 'text',
+										key: `custom.${i}.matcher`,
+									}
+								},
+								{
+									name: 'Is Regex',
+									control: {
+										type: 'toggle',
+										key: `custom.${i}.isRegex`,
+									}
+								},
+								{
+									name: 'Glyph',
+									control: {
+										type: 'text',
+										key: `custom.${i}.glyph`,
+									}
+								},
+								{
+									name: 'Delete',
+									action: async () => {
+										this.plugin.settings.custom.splice(i, 1);
+										await this.plugin.saveData(this.plugin.settings);
+										this.update();
+									},
+								}
+							]
+						})),
+					}
+				]
 			},
 			{
 				type: 'page',

@@ -13,12 +13,12 @@ body {
 	--hat-default-level-4: '⠶';
 	--hat-default-level-5: '⠻';
 	--hat-default-level-6: '⠿';
-	--hat-content-JOURNAL: '';
-	--hat-content-TASKS: '󰄹';
+	--hat-font: "PragmataPro";
+	--hat-content: '';
 }
 
 .hat {
-	font-family: PragmataPro, monospace;
+	font-family: var(--hat-font), monospace;
 	margin-right: 0.25ch;
 }
 
@@ -57,10 +57,3 @@ body {
 .hat--level-6 {
 	--hat-level: var(--hat-default-level-6);
 }
-
-/*.hat[data-hat-content="JOURNAL"]::before {*/
-/*	--hat-content: var(--hat-content-JOURNAL);*/
-/*}*/
-/*.hat[data-hat-content="TASKS"]::before {*/
-/*	--hat-content: var(--hat-content-TASKS);*/
-/*}*/
