@@ -19,6 +19,12 @@ export class HatElementBuilder {
 	constructor(private plugin: Hats, private level: HeadingLevel, private content: string) {
 		const {custom} = this.plugin.settings;
 		for (const {glyph, matcher, isRegex} of custom || []) {
+			if (isRegex) {
+				if (new RegExp(matcher, 'im').test(this.content)) {
+					this.matchedGlyph = glyph;
+					break;
+				}
+			}
 			if (matcher && matcher.toUpperCase() === this.content.toUpperCase()) {
 				this.matchedGlyph = glyph;
 				break;
@@ -28,7 +34,7 @@ export class HatElementBuilder {
 
 	build(): HTMLElement {
 		return createSpan({
-			cls: ['hat', `hat--level-${this.level}`],
+			cls: ['hat', `hat--level-${this.level}`, `hat--glyphset-${this.plugin.settings.glyphset}`],
 			attr: {
 				'data-hat-content': this.content.toUpperCase(),
 				style: this.matchedGlyph ? `--hat-content: '${this.matchedGlyph}'` : '',

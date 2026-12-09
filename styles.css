@@ -1,20 +1,5 @@
-/*
-
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
-
-If your plugin does not need CSS, delete this file.
-
-*/
 body {
-	--hat-default-level-1: '⠂';
-	--hat-default-level-2: '⠆';
-	--hat-default-level-3: '⠇';
-	--hat-default-level-4: '⠶';
-	--hat-default-level-5: '⠻';
-	--hat-default-level-6: '⠿';
 	--hat-font: "PragmataPro";
-	--hat-content: '';
 }
 
 .hat {
@@ -37,6 +22,33 @@ body {
 }
 :hover > .hat-end::before {
 	display: inline-block;
+}
+
+.hat--glyphset-dots {
+	--hat-default-level-1: '⠂';
+	--hat-default-level-2: '⠆';
+	--hat-default-level-3: '⠇';
+	--hat-default-level-4: '⠶';
+	--hat-default-level-5: '⠻';
+	--hat-default-level-6: '⠿';
+}
+
+.hat--glyphset-rods {
+	--hat-default-level-1: '𝍠';
+	--hat-default-level-2: '𝍡';
+	--hat-default-level-3: '𝍢';
+	--hat-default-level-4: '𝍣';
+	--hat-default-level-5: '𝍤';
+	--hat-default-level-6: '𝍥';
+}
+
+.hat--glyphset-circles {
+	--hat-default-level-1: '󰪞';
+	--hat-default-level-2: '󰪟';
+	--hat-default-level-3: '󰪠';
+	--hat-default-level-4: '󰪡';
+	--hat-default-level-5: '󰪢';
+	--hat-default-level-6: '󰪣';
 }
 
 .hat--level-1 {

@@ -1,11 +1,13 @@
 import {App, Modal, PluginSettingTab, Setting, SettingDefinitionItem} from 'obsidian';
 import Hats from './main';
 
+type CustomHeadingMatcher = {glyph: string, matcher: string, isRegex: boolean};
+
 /** The settings this plugin saves. */
 export interface HatSettings extends Record<string, unknown> {
 	/** An example text setting. */
-	glyphset: string;
-	custom: Array<{glyph: string, matcher: string, isRegex: boolean}>;
+	glyphset: 'dots'|'rods'|'circles';
+	custom: CustomHeadingMatcher[];
 }
 
 /** The value of each setting until the user changes it. */
@@ -14,54 +16,35 @@ export const DEFAULT_SETTINGS: HatSettings = {
 	custom: [],
 };
 
-function getPath(obj: Record<string, unknown>, path: string): unknown {
-	let cursor: unknown = obj;
-	for (let part of path.split('.')) {
-		if (cursor === null || typeof cursor !== 'object') return undefined;
-		cursor = (cursor as Record<string, unknown>)[part];
-	}
-	return cursor;
-}
-
-function setPath(obj: Record<string, unknown>, path: string, value: unknown): void {
-	let parts = path.split('.');
-	let last = parts.pop()!;
-	let cursor: Record<string, unknown> = obj;
-	for (let part of parts) {
-		let next = cursor[part];
-		if (next === null || typeof next !== 'object') {
-			next = {};
-			cursor[part] = next;
-		}
-		cursor = next as Record<string, unknown>;
-	}
-	cursor[last] = value;
-}
-
 export class AddCustomHeadingMatcher extends Modal {
-	constructor(app: App, onSubmit: (result: {glyph: string, matcher: string, isRegex: boolean}) => void) {
+	constructor(app: App, onSubmit: (result: {glyph: string, matcher: string, isRegex: boolean}) => void, config: Partial<CustomHeadingMatcher> = {}) {
 		super(app);
 
-		let matcher = '';
-		let glyph = '';
-		let isRegex = false;
+		let {matcher, glyph, isRegex} = {
+			matcher: '',
+			glyph: '',
+			isRegex: false,
+			...config,
+		};
 		new Setting(this.contentEl)
 			.setName('Search')
 			.addToggle(t => {
-				t.setTooltip('Is regex')
-				t.setValue(false)
+				t.setTooltip('Is regex').setValue(isRegex).onChange((value) => {
+					isRegex = value;
+				});
 			})
 			.setDesc('If checked, the header content will be treated as a regex. Otherwise, it will match (case-insensitive) against the full string.')
-			.addText((text) =>
-				text.onChange((value) => {
+			.addText((text) => {
+				text.setValue(matcher).onChange((value) => {
 					matcher = value;
-			}));
+				});
+			});
 
 		new Setting(this.contentEl)
 			.setName('Glyph')
 			.addText((text) => {
 				text.inputEl.style = 'font-family: var(--hat-font), monospace';
-				text.onChange((value) => {
+				text.setValue(glyph).onChange((value) => {
 					glyph = value;
 				});
 			});
@@ -88,15 +71,6 @@ export class HatSettingsTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	getControlValue(key: string): unknown {
-		return getPath(this.plugin.settings, key);
-	}
-
-	async setControlValue(key: string, value: unknown): Promise<void> {
-		setPath(this.plugin.settings, key, value);
-		await this.plugin.saveData(this.plugin.settings);
-	}
-
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		const values: HatSettings['custom'] = this.plugin.settings.custom ?? [];
 
@@ -109,6 +83,15 @@ export class HatSettingsTab extends PluginSettingTab {
 			}).open();
 		};
 
+		const openEditForm = (i:number, config: Partial<CustomHeadingMatcher>) => {
+			new AddCustomHeadingMatcher(this.app, (entry) => {
+				values[i] = entry;
+				this.plugin.settings.custom = values;
+				void this.plugin.saveData(this.plugin.settings);
+				this.update();
+			}, config).open();
+		};
+
 		return [
 			{
 				name: 'Level Glyphset',
@@ -117,73 +100,8 @@ export class HatSettingsTab extends PluginSettingTab {
 					type: 'dropdown',
 					key: 'glyphset',
 					defaultValue: 'dots',
-					options: { dots: 'Dots', rods: 'Bars' },
+					options: { dots: 'Dots', rods: 'Bars', circles: 'Circles' },
 				},
-			},
-			{
-				type: 'page',
-				name: 'Custom Headings as pages',
-				items: [
-					{
-						type: 'list',
-						heading: 'Custom matchers',
-						emptyState: 'No custom heading glyphs defined.',
-						addItem: {
-							name: 'Add matcher',
-							action: () => openAddForm(),
-						},
-						onReorder: async (oldIndex: number, newIndex: number) => {
-							let matchers = this.plugin.settings.custom;
-							let [moved] = matchers.splice(oldIndex, 1);
-							if ('undefined' === typeof moved) {
-								return;
-							}
-							matchers.splice(newIndex, 0, moved);
-							await this.plugin.saveData(this.plugin.settings);
-						},
-						onDelete: async (idx: number) => {
-							this.plugin.settings.custom.splice(idx, 1);
-							await this.plugin.saveData(this.plugin.settings);
-							this.update();
-						},
-						items: this.plugin.settings.custom.map(({matcher}, i, c) => ({
-							name: matcher,
-							searchable: true,
-							type: 'page',
-							items: [
-								{
-									name: 'Matcher',
-									control: {
-										type: 'text',
-										key: `custom.${i}.matcher`,
-									}
-								},
-								{
-									name: 'Is Regex',
-									control: {
-										type: 'toggle',
-										key: `custom.${i}.isRegex`,
-									}
-								},
-								{
-									name: 'Glyph',
-									control: {
-										type: 'text',
-										key: `custom.${i}.glyph`,
-									}
-								},
-								{
-									name: 'Delete',
-									action: async () => {
-										this.plugin.settings.custom.splice(i, 1);
-										await this.plugin.saveData(this.plugin.settings);
-										this.update();
-									},
-								}
-							]
-						})),
-					}
-				]
 			},
 			{
 				type: 'page',
@@ -212,8 +130,11 @@ export class HatSettingsTab extends PluginSettingTab {
 							await this.plugin.saveData(this.plugin.settings);
 							this.update();
 						},
-						items: this.plugin.settings.custom.map(({glyph, matcher}) => ({
-							name: `${matcher} / ${glyph}`,
+						items: this.plugin.settings.custom.map(({glyph, matcher, isRegex}, i) => ({
+							name: matcher,
+							action: async () => {
+								openEditForm(i, {glyph, matcher, isRegex})
+							},
 							searchable: false,
 						})),
 					}
